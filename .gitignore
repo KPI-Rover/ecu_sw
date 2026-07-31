@@ -1,0 +1,10 @@
+build
+*.o
+*.obj
+*.d
+*.cyclo
+*.js
+*.html
+*.css
+*.pdf
+*.png
