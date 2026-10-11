@@ -12,6 +12,7 @@ set(KPIROVER_COMPONENTS
 	Database
 	Logger
 	Motors
+	Encoders
 	#Storage
 )
 

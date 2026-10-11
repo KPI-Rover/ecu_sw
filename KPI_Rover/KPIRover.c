@@ -3,7 +3,7 @@
 #include "ulAdc.h"
 #include "ProtocolHandler.h"
 #include "ulDatabase.h"
-//#include "Encoders/ulEncoder.h"
+#include "ulEncoder.h"
 //#include "IMU/ulImu.h"
 #include "ulMotorsController.h"
 //#include "Storage/ulStorage.h"
@@ -75,6 +75,7 @@ void KPIRover_Init(void) {
 
 	//ulAdc_init();
 	ulMotorsController_init();
+	ulEncoder_Init();
 #if 0
 	ulStorage_init();
 	ulEncoder_Init();
