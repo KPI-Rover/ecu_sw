@@ -61,6 +61,8 @@ static void pca9685_write4(uint8_t reg, uint16_t on, uint16_t off)
  */
 bool PCA9685_Init(void)
 {
+    HW_I2C2_Init();
+
     /* 1. Reset device (Wake up) */
     pca9685_write(MODE1, 0x00);
     HAL_Delay(10);

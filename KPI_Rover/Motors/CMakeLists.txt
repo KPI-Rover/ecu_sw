@@ -3,6 +3,7 @@ set(KPI_Rover_Motors_Inc
 )
 
 set(KPI_Rover_Motors_Src
+	${CMAKE_CURRENT_SOURCE_DIR}/hwI2C2.c
 	${CMAKE_CURRENT_SOURCE_DIR}/drvMotors.c
 	${CMAKE_CURRENT_SOURCE_DIR}/PCA9685.c
 	${CMAKE_CURRENT_SOURCE_DIR}/ulGD.c

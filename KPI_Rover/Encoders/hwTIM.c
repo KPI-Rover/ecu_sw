@@ -205,7 +205,7 @@ void HAL_TIM_Encoder_MspDeInit(TIM_HandleTypeDef* tim_encoderHandle)
   }
 }
 
-void HW_TIM_init(void)
+void HW_TIM_Init(void)
 {
 	MX_TIM1_Init();
 	MX_TIM2_Init();
