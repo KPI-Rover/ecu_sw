@@ -1,11 +1,11 @@
 #include "KPIRover.h"
 
-//#include "ADC/ulAdc.h"
-#include "Communication/ProtocolHandler.h"
-#include "Database/ulDatabase.h"
+#include "ulAdc.h"
+#include "ProtocolHandler.h"
+#include "ulDatabase.h"
 //#include "Encoders/ulEncoder.h"
 //#include "IMU/ulImu.h"
-//#include "Motors/ulMotorsController.h"
+#include "ulMotorsController.h"
 //#include "Storage/ulStorage.h"
 
 #include "ulog.h"
@@ -72,6 +72,9 @@ void KPIRover_Init(void) {
 	ULOG_SUBSCRIBE(ul_ulog_send, ULOG_DEBUG_LEVEL);
 	ulDatabase_init(ulDatabase_params, sizeof(ulDatabase_params) / sizeof(struct ulDatabase_ParamMetadata));
 	ProtocolHandler_init();
+
+	//ulAdc_init();
+	ulMotorsController_init();
 #if 0
 	ulStorage_init();
 	ulEncoder_Init();

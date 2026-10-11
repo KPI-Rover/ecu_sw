@@ -7,9 +7,11 @@ target_include_directories(KPI_Rover PRIVATE
 )
 
 set(KPIROVER_COMPONENTS
+	ADC
 	Communication
 	Database
 	Logger
+	Motors
 	#Storage
 )
 
