@@ -76,7 +76,7 @@ void KPIRover_Init(void) {
 	//ulAdc_init();
 	ulMotorsController_init();
 	ulEncoder_Init();
-	//ulImu_Init();
+	ulImu_Init();
 #if 0
 	ulStorage_init();
 	ulEncoder_Init();
