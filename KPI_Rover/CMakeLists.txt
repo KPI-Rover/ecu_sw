@@ -22,6 +22,7 @@ set(KPIROVER_COMPONENTS
 	Logger
 	Motors
 	PCA9685
+	PCA9685_Test
 )
 
 foreach(arb ${KPIROVER_ARBITERS})

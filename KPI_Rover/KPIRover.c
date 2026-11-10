@@ -8,6 +8,7 @@
 #include "ulImu.h"
 #include "ulLEDMode.h"
 #include "ulMotorsController.h"
+#include "PCA9685_Test.h"
 //#include "Storage/ulStorage.h"
 //#include "ulAdc.h"
 
@@ -78,6 +79,7 @@ void KPIRover_Init(void) {
 		{
 			if (dip[0] == true)
 			{
+				(void) PCA9685_Test_Init();
 				ulLEDMode_Start();
 			}
 		}
