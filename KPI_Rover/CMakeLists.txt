@@ -11,6 +11,7 @@ set(KPIROVER_ARBITERS
 )
 
 set(KPIROVER_COMPONENTS
+	#Storage
 	ADC
 	Communication
 	DIP
@@ -20,7 +21,7 @@ set(KPIROVER_COMPONENTS
 	LEDMode
 	Logger
 	Motors
-	#Storage
+	PCA9685
 )
 
 foreach(arb ${KPIROVER_ARBITERS})

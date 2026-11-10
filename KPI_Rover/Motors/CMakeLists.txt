@@ -4,7 +4,6 @@ set(KPI_Rover_Motors_Inc
 
 set(KPI_Rover_Motors_Src
 	${CMAKE_CURRENT_SOURCE_DIR}/drvMotors.c
-	${CMAKE_CURRENT_SOURCE_DIR}/PCA9685.c
 	${CMAKE_CURRENT_SOURCE_DIR}/ulGD.c
 	${CMAKE_CURRENT_SOURCE_DIR}/ulMotorsController.c
 	${CMAKE_CURRENT_SOURCE_DIR}/ulPID.c
@@ -27,6 +26,8 @@ target_link_libraries(KPI_Rover_Motors PRIVATE
 	KPI_Rover_Logger_H
 	KPI_Rover_Arbiter_I2C_H
 	KPI_Rover_Arbiter_I2C
+	KPI_Rover_PCA9685_H
+	KPI_Rover_PCA9685
 )
 
 add_library(KPI_Rover_Motors_H INTERFACE)

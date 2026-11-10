@@ -4,7 +4,7 @@ set(KPI_Rover_Arbiter_I2C_Inc
 
 set(KPI_Rover_Arbiter_I2C_Src
 	${CMAKE_CURRENT_SOURCE_DIR}/hwI2C.c
-	${CMAKE_CURRENT_SOURCE_DIR}/drvI2C.c
+	${CMAKE_CURRENT_SOURCE_DIR}/arbI2C.c
 )
 
 add_library(KPI_Rover_Arbiter_I2C STATIC)

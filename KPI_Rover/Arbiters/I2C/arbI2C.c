@@ -1,4 +1,4 @@
-#include "drvI2C.h"
+#include "arbI2C.h"
 #include "cmsis_os2.h"
 #include "main.h"
 #include "mutex.h"
@@ -10,7 +10,7 @@ static bool initialized;
 
 static osMutexId_t mutex1, mutex2;
 
-bool drvI2C_Init(void)
+bool arbI2C_Init(void)
 {
 	if (initialized)
 	{
@@ -31,7 +31,7 @@ bool drvI2C_Init(void)
 	return initialized = true;
 }
 
-static bool drvI2C_write(I2C_HandleTypeDef *hi2c, uint16_t dev_addr, uint16_t mem_addr, uint8_t data)
+static bool arbI2C_write(I2C_HandleTypeDef *hi2c, uint16_t dev_addr, uint16_t mem_addr, uint8_t data)
 {
 	return HAL_I2C_Mem_Write(hi2c,
 				 dev_addr,
@@ -42,7 +42,7 @@ static bool drvI2C_write(I2C_HandleTypeDef *hi2c, uint16_t dev_addr, uint16_t me
 				 50) == HAL_OK;
 }
 
-bool drvI2C_I2C1_Write(uint8_t dev, uint8_t reg, uint8_t data)
+bool arbI2C_I2C1_Write(uint8_t dev, uint8_t reg, uint8_t data)
 {
 	if (!initialized)
 	{
@@ -51,14 +51,14 @@ bool drvI2C_I2C1_Write(uint8_t dev, uint8_t reg, uint8_t data)
 
 	OS_ACQUIRE(mutex1, osWaitForever);
 
-	bool res = drvI2C_write(&hi2c1, dev, reg, data);
+	bool res = arbI2C_write(&hi2c1, dev, reg, data);
 
 	OS_RELEASE(mutex1);
 
 	return res;
 }
 
-bool drvI2C_I2C2_Write(uint8_t dev, uint8_t reg, uint8_t data)
+bool arbI2C_I2C2_Write(uint8_t dev, uint8_t reg, uint8_t data)
 {
 	if (!initialized)
 	{
@@ -67,7 +67,7 @@ bool drvI2C_I2C2_Write(uint8_t dev, uint8_t reg, uint8_t data)
 
 	OS_ACQUIRE(mutex2, osWaitForever);
 
-	bool res = drvI2C_write(&hi2c2, dev, reg, data);
+	bool res = arbI2C_write(&hi2c2, dev, reg, data);
 
 	OS_RELEASE(mutex2);
 

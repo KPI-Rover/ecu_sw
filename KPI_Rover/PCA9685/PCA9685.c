@@ -1,11 +1,7 @@
 #include "PCA9685.h"
 #include "stm32f4xx_hal.h"
 #include "hwI2C.h"
-#include "drvI2C.h"
-
-/* PCA9685 I2C address */
-/* 0x40 is the 7-bit address. HAL requires it shifted left by 1 (0x80) */
-#define PCA9685_ADDR	 (0x41 << 1)
+#include "arbI2C.h"
 
 /* Register Addresses */
 #define MODE1		0x00
@@ -15,51 +11,55 @@
 /**
  * Helper: Write a single byte to a register.
  */
-#define pca9685_write(reg, data) do \
+#define pca9685_write(dev_addr, reg, data) do \
 	{ \
-		if (pca9685_write_i2c(reg, data) == false) \
+		if (pca9685_write_i2c(dev_addr, reg, data) == false) \
 		{ \
 			return false; \
 		} \
 	} while (0)
 
-static bool pca9685_write_i2c(uint8_t reg, uint8_t data)
+static bool pca_initialized[2];
+
+static bool pca9685_write_i2c(uint8_t dev_addr, uint8_t reg, uint8_t data)
 {
-	return drvI2C_I2C2_Write(PCA9685_ADDR, reg, data);
+	return arbI2C_I2C2_Write(dev_addr, reg, data);
 }
 
 /**
  * Helper: Write 4 bytes consecutively (Burst Write).
  * Used to update all PWM registers (ON_L, ON_H, OFF_L, OFF_H) in one go.
  */
-static void pca9685_write4(uint8_t reg, uint16_t on, uint16_t off)
+static void pca9685_write4(uint8_t dev_addr, uint8_t reg, uint16_t on, uint16_t off)
 {
 	uint8_t buf[4];
 	/* Split 12-bit values into Low and High bytes */
-	buf[0] = on & 0xFF;	   // ON_L
-	buf[1] = on >> 8;		 // ON_H
-	buf[2] = off & 0xFF;	  // OFF_L
-	buf[3] = off >> 8;		// OFF_H
-
-	HAL_I2C_Mem_Write(&hi2c2,
-			  PCA9685_ADDR,
-			  reg,
-			  I2C_MEMADD_SIZE_8BIT,
-			  buf,
-			  4,
-			  10);
+	buf[0] = on & 0xFF;	// ON_L
+	buf[1] = on >> 8;	// ON_H
+	buf[2] = off & 0xFF;	// OFF_L
+	buf[3] = off >> 8;	// OFF_H
+	
+	arbI2C_I2C2_Write(dev_addr, reg, buf[0]);
+	arbI2C_I2C2_Write(dev_addr, reg + 1, buf[1]);
+	arbI2C_I2C2_Write(dev_addr, reg + 2, buf[2]);
+	arbI2C_I2C2_Write(dev_addr, reg + 3, buf[3]);
 }
 
 /**
  * Initialize the PCA9685 chip.
  * Setup frequency and enable auto-increment mode.
  */
-bool PCA9685_Init(void)
+bool PCA9685_Init(uint8_t dev_addr)
 {
+	if (pca_initialized[(dev_addr - PCA9685_ADDR_1) >> 1])
+	{
+		return true;
+	}
+
 	HW_I2C2_Init();
 
 	/* 1. Reset device (Wake up) */
-	pca9685_write(MODE1, 0x00);
+	pca9685_write(dev_addr, MODE1, 0x00);
 	HAL_Delay(10);
 
 	/* 2. Setup PWM Frequency ~1000Hz */
@@ -68,18 +68,20 @@ bool PCA9685_Init(void)
 	uint8_t prescale = 5;
 
 	/* To change pre-scaler, we must be in SLEEP mode */
-	pca9685_write(MODE1, 0x10); // Sleep mode
+	pca9685_write(dev_addr, MODE1, 0x10); // Sleep mode
 	HAL_Delay(1);
 
-	pca9685_write(PRESCALE, prescale); // Write pre-scaler
+	pca9685_write(dev_addr, PRESCALE, prescale); // Write pre-scaler
 
 	/* 3. Wake up and set Auto-Increment */
 	/* 0xA1: 1010 0001
 	 * Bit 5 (0x20): Auto-Increment enabled (allows writing 4 bytes at once)
 	 * Bit 0 (0x01): ALLCALL enabled
 	 */
-	pca9685_write(MODE1, 0xA1);
+	pca9685_write(dev_addr, MODE1, 0xA1);
 	HAL_Delay(5);
+
+	pca_initialized[(dev_addr - PCA9685_ADDR_1) >> 1] = true;
 
 	return true;
 }
@@ -90,7 +92,7 @@ bool PCA9685_Init(void)
  * @param on:  Step number to turn ON (usually 0)
  * @param off: Step number to turn OFF (0 to 4095) - This acts as Duty Cycle
  */
-void PCA9685_SetPWM(uint8_t channel, uint16_t on, uint16_t off)
+void PCA9685_SetPWM(uint8_t dev_addr, uint8_t channel, uint16_t on, uint16_t off)
 {
 	/* Safety check */
 	if (channel > 15)
@@ -102,18 +104,18 @@ void PCA9685_SetPWM(uint8_t channel, uint16_t on, uint16_t off)
 
 	/* Calculate register address for this channel */
 	/* Each channel has 4 registers, starting at LED0_ON_L (0x06) */
-	pca9685_write4(LED0_ON_L + 4 * channel, on, off);
+	pca9685_write4(dev_addr, LED0_ON_L + 4 * channel, on, off);
 }
 
-void PCA9685_SetPin(uint8_t channel, uint8_t val)
+void PCA9685_SetPin(uint8_t dev_addr, uint8_t channel, uint8_t val)
 {
 	if (channel > 15) return;
 
 	if (val) {
 		// Full ON: Bit 4 в ON_H 1 - 4096, OFF в 0
-		pca9685_write4(LED0_ON_L + 4 * channel, 0x1000, 0x0000);
+		pca9685_write4(dev_addr, LED0_ON_L + 4 * channel, 0x1000, 0x0000);
 	} else {
 		// Full OFF: ON в 0, Bit 4 в OFF_H 1 - 4096
-		pca9685_write4(LED0_ON_L + 4 * channel, 0x0000, 0x1000);
+		pca9685_write4(dev_addr, LED0_ON_L + 4 * channel, 0x0000, 0x1000);
 	}
 }

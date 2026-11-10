@@ -1,7 +1,7 @@
 #include "KPIRover.h"
 
 #include "ProtocolHandler.h"
-#include "drvI2C.h"
+#include "arbI2C.h"
 #include "ulDatabase.h"
 #include "ulDip.h"
 #include "ulEncoder.h"
@@ -93,7 +93,7 @@ void KPIRover_Init(void) {
 	ProtocolHandler_init();
 
 	// arbiters
-	drvI2C_Init();
+	arbI2C_Init();
 
 	// components
 	//ulAdc_init();

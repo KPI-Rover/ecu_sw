@@ -333,7 +333,7 @@ void ulMotorsController_Task(void* argument)
 
     ulMotorsController_Init(&g_motors_ctrl);
 
-    if (!PCA9685_Init()) {
+    if (!PCA9685_Init(PCA9685_ADDR_1)) {
        ULOG_ERROR("Failed to initialize PCA9685");
        osThreadExit();
     }
