@@ -1,6 +1,7 @@
 #include "PCA9685.h"
 #include "stm32f4xx_hal.h"
 #include "hwI2C.h"
+#include "drvI2C.h"
 
 /* PCA9685 I2C address */
 /* 0x40 is the 7-bit address. HAL requires it shifted left by 1 (0x80) */
@@ -24,13 +25,7 @@
 
 static bool pca9685_write_i2c(uint8_t reg, uint8_t data)
 {
-	return HAL_I2C_Mem_Write(&hi2c2,
-				 PCA9685_ADDR,
-				 reg,
-				 I2C_MEMADD_SIZE_8BIT,
-				 &data,
-				 1,
-				 50) == HAL_OK;
+	return drvI2C_I2C2_Write(PCA9685_ADDR, reg, data);
 }
 
 /**

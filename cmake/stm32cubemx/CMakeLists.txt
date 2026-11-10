@@ -18,6 +18,7 @@ set(STM32_HAL_Include_Dirs
 )
 
 set(FREERTOS_Include_Dirs
+	${CMAKE_CURRENT_SOURCE_DIR}/../../Include/RTOSMacros
 	${CMAKE_CURRENT_SOURCE_DIR}/../../Include/FreeRTOS
 	${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/FreeRTOS/Source/include
 	${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2

@@ -1,6 +1,7 @@
 #include "KPIRover.h"
 
 #include "ProtocolHandler.h"
+#include "drvI2C.h"
 #include "ulDatabase.h"
 #include "ulDip.h"
 #include "ulEncoder.h"
@@ -68,23 +69,33 @@ static struct ulDatabase_ParamMetadata ulDatabase_params[] = {
 };
 
 void KPIRover_Init(void) {
-	static bool dip[4];
+	// boot mode check
 	ulDip_Init();
-	if (ulDip_Read(dip))
 	{
-		if (dip[0] == true)
+		bool dip[4];
+
+		if (ulDip_Read(dip))
 		{
-			ulLEDMode_Start();
+			if (dip[0] == true)
+			{
+				ulLEDMode_Start();
+			}
 		}
 	}
 
 	// normal boot sequence
-
+	// logger
 	ULOG_INIT();
 	ULOG_SUBSCRIBE(ul_ulog_send, ULOG_DEBUG_LEVEL);
+
+	// database
 	ulDatabase_init(ulDatabase_params, sizeof(ulDatabase_params) / sizeof(struct ulDatabase_ParamMetadata));
 	ProtocolHandler_init();
 
+	// arbiters
+	drvI2C_Init();
+
+	// components
 	//ulAdc_init();
 	ulMotorsController_init();
 	ulEncoder_Init();
