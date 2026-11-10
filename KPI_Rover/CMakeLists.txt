@@ -13,11 +13,13 @@ set(KPIROVER_ARBITERS
 set(KPIROVER_COMPONENTS
 	ADC
 	Communication
+	DIP
 	Database
-	Logger
-	Motors
 	Encoders
 	IMU
+	LEDMode
+	Logger
+	Motors
 	#Storage
 )
 

@@ -1,12 +1,14 @@
 #include "KPIRover.h"
 
-//#include "ulAdc.h"
 #include "ProtocolHandler.h"
 #include "ulDatabase.h"
+#include "ulDip.h"
 #include "ulEncoder.h"
 #include "ulImu.h"
+#include "ulLEDMode.h"
 #include "ulMotorsController.h"
 //#include "Storage/ulStorage.h"
+//#include "ulAdc.h"
 
 #include "ulog.h"
 #include "ulUlog.h"
@@ -65,9 +67,19 @@ static struct ulDatabase_ParamMetadata ulDatabase_params[] = {
 		{0, UINT32, false, 0}, // UART_LINE_ERROR_COUNT
 };
 
-//extern I2C_HandleTypeDef hi2c3;
-
 void KPIRover_Init(void) {
+	static bool dip[4];
+	ulDip_Init();
+	if (ulDip_Read(dip))
+	{
+		if (dip[0] == true)
+		{
+			ulLEDMode_Start();
+		}
+	}
+
+	// normal boot sequence
+
 	ULOG_INIT();
 	ULOG_SUBSCRIBE(ul_ulog_send, ULOG_DEBUG_LEVEL);
 	ulDatabase_init(ulDatabase_params, sizeof(ulDatabase_params) / sizeof(struct ulDatabase_ParamMetadata));
