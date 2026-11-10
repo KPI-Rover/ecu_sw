@@ -1,7 +1,6 @@
 #ifndef PCA_9685_H_
 #define PCA_9685_H_
 
-#pragma once
 #include <stdint.h>
 #include <stdbool.h>
 
