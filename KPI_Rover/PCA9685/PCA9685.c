@@ -39,10 +39,7 @@ static void pca9685_write4(uint8_t dev_addr, uint8_t reg, uint16_t on, uint16_t 
 	buf[2] = off & 0xFF;	// OFF_L
 	buf[3] = off >> 8;	// OFF_H
 	
-	arbI2C_I2C2_Write(dev_addr, reg, buf[0]);
-	arbI2C_I2C2_Write(dev_addr, reg + 1, buf[1]);
-	arbI2C_I2C2_Write(dev_addr, reg + 2, buf[2]);
-	arbI2C_I2C2_Write(dev_addr, reg + 3, buf[3]);
+	arbI2C_I2C2_Write_Array(dev_addr, reg, buf, 4);
 }
 
 /**

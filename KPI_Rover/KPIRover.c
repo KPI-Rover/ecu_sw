@@ -79,6 +79,7 @@ void KPIRover_Init(void) {
 		{
 			if (dip[0] == true)
 			{
+				arbI2C_Init();
 				(void) PCA9685_Test_Init();
 				ulLEDMode_Start();
 			}
