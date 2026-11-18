@@ -1,4 +1,5 @@
 #include "arbI2C.h"
+#include "hwI2C.h"
 #include "cmsis_os2.h"
 #include "main.h"
 #include "mutex.h"
@@ -10,12 +11,20 @@ static bool initialized;
 
 static osMutexId_t mutex1, mutex2;
 
+static void arbI2C_Init_HW(void)
+{
+	HW_I2C1_Init();
+	HW_I2C2_Init();
+}
+
 bool arbI2C_Init(void)
 {
 	if (initialized)
 	{
 		return true;
 	}
+
+	arbI2C_Init_HW();
 
 	if (!(mutex1 = osMutexNew(NULL)))
 	{
