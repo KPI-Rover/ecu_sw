@@ -17,6 +17,7 @@ set(KPIROVER_COMPONENTS
 	DIP
 	Database
 	Encoders
+	ExternalI2C_Test
 	IMU
 	LEDMode
 	Logger

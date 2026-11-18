@@ -1,6 +1,10 @@
 #include "KPIRover.h"
 
+#include "ExternalI2C_Test.h"
+#include "PCA9685_Test.h"
 #include "ProtocolHandler.h"
+#include "Servos_Test.h"
+#include "Ultrasonic_Test.h"
 #include "arbI2C.h"
 #include "ulDatabase.h"
 #include "ulDip.h"
@@ -8,9 +12,6 @@
 #include "ulImu.h"
 #include "ulLEDMode.h"
 #include "ulMotorsController.h"
-#include "PCA9685_Test.h"
-#include "Servos_Test.h"
-#include "Ultrasonic_Test.h"
 //#include "Storage/ulStorage.h"
 //#include "ulAdc.h"
 
@@ -85,6 +86,7 @@ void KPIRover_Init(void) {
 				(void) PCA9685_Test_Init();
 				Servos_Test_Init();
 				Ultrasonic_Test_Init();
+				ExternalI2C_Test_Init();
 				ulLEDMode_Start();
 
 				return;
