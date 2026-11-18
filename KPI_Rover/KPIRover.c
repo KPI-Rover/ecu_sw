@@ -1,5 +1,6 @@
 #include "KPIRover.h"
 
+#include "CAN_Test.h"
 #include "ExternalI2C_Test.h"
 #include "PCA9685_Test.h"
 #include "ProtocolHandler.h"
@@ -87,6 +88,7 @@ void KPIRover_Init(void) {
 				Servos_Test_Init();
 				Ultrasonic_Test_Init();
 				ExternalI2C_Test_Init();
+				CAN_Test_Init();
 				ulLEDMode_Start();
 
 				return;

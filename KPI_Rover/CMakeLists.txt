@@ -14,6 +14,7 @@ set(KPIROVER_COMPONENTS
 	#Storage
 	ADC
 	Communication
+	CAN_Test
 	DIP
 	Database
 	Encoders
