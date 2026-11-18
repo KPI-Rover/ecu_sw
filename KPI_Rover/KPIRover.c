@@ -10,6 +10,7 @@
 #include "ulMotorsController.h"
 #include "PCA9685_Test.h"
 #include "Servos_Test.h"
+#include "Ultrasonic_Test.h"
 //#include "Storage/ulStorage.h"
 //#include "ulAdc.h"
 
@@ -83,6 +84,7 @@ void KPIRover_Init(void) {
 				arbI2C_Init();
 				(void) PCA9685_Test_Init();
 				Servos_Test_Init();
+				Ultrasonic_Test_Init();
 				ulLEDMode_Start();
 
 				return;

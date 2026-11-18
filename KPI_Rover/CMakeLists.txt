@@ -25,6 +25,8 @@ set(KPIROVER_COMPONENTS
 	PCA9685_Test
 	Servos
 	Servos_Test
+	Ultrasonic
+	Ultrasonic_Test
 )
 
 foreach(arb ${KPIROVER_ARBITERS})
