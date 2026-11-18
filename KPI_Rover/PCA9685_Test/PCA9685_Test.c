@@ -7,7 +7,7 @@ bool PCA9685_Test_Init(void)
 	{
 		for (int i = 0; i < 16; i++)
 		{
-			PCA9685_SetPWM(PCA9685_ADDR_1, 0, 0, 0x3FF * ((i % 3) + 1));
+			PCA9685_SetPWM(PCA9685_ADDR_1, i, 0, 0x3FF * ((i % 3) + 1));
 		}
 	}
 
@@ -15,7 +15,7 @@ bool PCA9685_Test_Init(void)
 	{
 		for (int i = 0; i < 16; i++)
 		{
-			PCA9685_SetPWM(PCA9685_ADDR_2, 0, 0, 0x3FF * ((i % 3) + 1));
+			PCA9685_SetPWM(PCA9685_ADDR_2, i, 0, 0x3FF * ((i % 3) + 1));
 		}
 	}
 

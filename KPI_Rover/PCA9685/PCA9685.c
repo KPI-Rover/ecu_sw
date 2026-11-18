@@ -42,6 +42,14 @@ static void pca9685_write4(uint8_t dev_addr, uint8_t reg, uint16_t on, uint16_t 
 	arbI2C_I2C2_Write_Array(dev_addr, reg, buf, 4);
 }
 
+static void bdelay(int delay)
+{
+	for (int i = 0; i < delay * 10000; i++)
+	{
+		asm volatile ("nop");
+	}
+}
+
 /**
  * Initialize the PCA9685 chip.
  * Setup frequency and enable auto-increment mode.
@@ -53,20 +61,20 @@ bool PCA9685_Init(uint8_t dev_addr)
 		return true;
 	}
 
-	HW_I2C2_Init();
-
 	/* 1. Reset device (Wake up) */
 	pca9685_write(dev_addr, MODE1, 0x00);
-	HAL_Delay(10);
+	//HAL_Delay(10);
+	bdelay(10);
 
 	/* 2. Setup PWM Frequency ~1000Hz */
 	/* Formula: prescale = 25MHz / (4096 * update_rate) - 1 */
 	/* For 1000Hz: 25000000 / (4096 * 1000) - 1 ~= 5 */
-	uint8_t prescale = 5;
+	uint8_t prescale = 3;
 
 	/* To change pre-scaler, we must be in SLEEP mode */
 	pca9685_write(dev_addr, MODE1, 0x10); // Sleep mode
-	HAL_Delay(1);
+	//HAL_Delay(1);
+	bdelay(1);
 
 	pca9685_write(dev_addr, PRESCALE, prescale); // Write pre-scaler
 
@@ -76,7 +84,8 @@ bool PCA9685_Init(uint8_t dev_addr)
 	 * Bit 0 (0x01): ALLCALL enabled
 	 */
 	pca9685_write(dev_addr, MODE1, 0xA1);
-	HAL_Delay(5);
+	//HAL_Delay(5);
+	bdelay(5);
 
 	pca_initialized[(dev_addr - PCA9685_ADDR_1) >> 1] = true;
 

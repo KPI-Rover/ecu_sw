@@ -23,6 +23,8 @@ set(KPIROVER_COMPONENTS
 	Motors
 	PCA9685
 	PCA9685_Test
+	Servos
+	Servos_Test
 )
 
 foreach(arb ${KPIROVER_ARBITERS})
