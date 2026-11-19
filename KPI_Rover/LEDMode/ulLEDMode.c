@@ -8,12 +8,16 @@ static void ulLEDMode_Task(void *arg)
 {
 	(void) arg;
 
+	register int current_light = 0;
+
 	for ( ; ; )
 	{
-		GPIOB->ODR |= 0xF000;
-		GPIOB->ODR &= ~(~GPIOE->IDR & 0xF000);
+		current_light++;
+		current_light &= 0x3;
 
-		osDelay(10);
+		GPIOB->ODR = 0xF000 & ~(0x1000 << current_light);
+
+		osDelay(200);
 	}
 }
 
