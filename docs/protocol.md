@@ -14,9 +14,28 @@ The Data Link Layer ensures message integrity and completeness.
 **Frame Format**
 | Offset | Size (bytes) | Field         | Description |
 |--------|-------------|---------------|-------------|
-| 0      | 1           | `frame_length` | Total packet length including CRC16. |
-| 1      | N           | `payload`      | Application Layer (Layer 2) data. |
-| N+1    | 2           | `crc16`        | CRC16 checksum (Modbus polynomial: 0x8005). |
+| 0      | 1           | `start_byte`   | Always `0xAA`. Marks the start of a frame. |
+| 1      | 1           | `frame_length` | Length of `frame_length` + `payload` + `crc16`, i.e. N + 3. The start byte is not counted. |
+| 2      | N           | `payload`      | Application Layer (Layer 2) data. |
+| N+2    | 2           | `crc16`        | CRC16 checksum (Modbus polynomial: 0x8005). |
+
+The whole frame on the wire is N + 4 bytes.
+
+**CRC16**
+- CRC-16/MODBUS: initial value `0xFFFF`, reflected polynomial `0xA001` (0x8005), no final XOR.
+- Calculated over `frame_length` and `payload` (offsets 1 to N+1). The start byte is not included.
+- Transmitted low byte first.
+
+**Example:** `get_api_version` request (payload `0x01`, N = 1):
+
+```
+AA 04 01 C2 B0
+```
+
+**Receiver behaviour**
+- The ROS 2 bridge looks for `0xAA` in the byte stream to find the start of a frame.
+- The firmware does not check the value of the start byte, but it expects one byte before `frame_length`.
+- A frame whose length or CRC is wrong is dropped. No error response is sent.
 
 ### 2.2 Application Layer
 This layer defines the structure of the commands and responses.
