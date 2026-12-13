@@ -8,6 +8,10 @@ Welcome to the GitHub repository for the chassis controller software for the fou
 4. **Battery Monitoring:** The controller reads and monitors the battery voltage level, allowing for timely responses to voltage changes or low battery warnings.
 5. **ROS2 Communication:** To integrate the rover into the ROS2 system, the controller implements a communication protocol via a serial interface.
 
+## Documents
+- [Software Architecture Design](docs/sad.md)
+- [Communication protocol](docs/protocol.md) between the chassis controller and ROS 2
+
 ## KPI_Rover/Database
 
 ### Updating entries

@@ -363,7 +363,7 @@ The Communication Hub consists of the following components:
 - **Transport abstraction**: All transport implementations inherit from a common ITransport interface.
 - **Task isolation**: Each transport implementation runs in its own FreeRTOS task to ensure responsiveness and isolation.
 - **Queue-based decoupling**: Message queues decouple transport from protocol logic for concurrency and modularity.
-- **Protocol-driven processing**: ProtocolHandler implements the logic defined in [protocol.md](../../www/docs/platform/ecu/protocol.md).
+- **Protocol-driven processing**: ProtocolHandler implements the logic defined in [protocol.md](protocol.md).
 - **DMA/IDLE for UART**: `drvUart` uses DMA for efficient data transfer and IDLE interrupt for packet boundary detection.
 
 ### Class Diagram
@@ -450,7 +450,7 @@ typedef void (*drvUart_OnReceiveCallback)(const uint8_t* data, uint16_t length);
 
 #### ProtocolHandler
 - `run()`: Main loop. Fetches requests from queue one by one, processes them, and puts answers in answer queue.
-- `processRequest(request)`: Implements protocol logic as per [protocol.md](https://github.com/KPI-Rover/KPI-Rover.github.io/blob/main/docs/platform/ecu/protocol.md). Parses command ID, extracts payload, calls appropriate handler, and builds response.
+- `processRequest(request)`: Implements protocol logic as per [protocol.md](protocol.md). Parses command ID, extracts payload, calls appropriate handler, and builds response.
 
 ### Dynamic Behavior
 
