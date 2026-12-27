@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "cmsis_os2.h"
 
-#include "Database/ulDatabase.h"
+#include "ulDatabase.h"
 
 #define SEND_BUFFER_SIZE 64
 #define RECV_BUFFER_SIZE 32
@@ -16,7 +16,7 @@ static uint8_t recvBuffer[RECV_BUFFER_SIZE];
 static uint8_t recvSize;
 
 static osThreadAttr_t ta = {
-	.stack_size = 64 * 4
+	.stack_size = 256 * 4
 };
 
 static int32_t switch_endianness_int32(const uint8_t * const address)
@@ -169,13 +169,13 @@ static void ProtocolHandler_emergencyStop(void)
 }
 
 static const void (*dispatch_table[])(void) = {
-	dispatch_not_a_command,
-	dispatch_get_api_version,
-	dispatch_set_motor_speed,
-	dispatch_set_all_motors_speed,
-	dispatch_get_encoder,
-	dispatch_get_all_encoders,
-	dispatch_get_imu,
+	(const void (*)(void)) dispatch_not_a_command,
+	(const void (*)(void)) dispatch_get_api_version,
+	(const void (*)(void)) dispatch_set_motor_speed,
+	(const void (*)(void)) dispatch_set_all_motors_speed,
+	(const void (*)(void)) dispatch_get_encoder,
+	(const void (*)(void)) dispatch_get_all_encoders,
+	(const void (*)(void)) dispatch_get_imu,
 };
 
 void ProtocolHandler_processTask(void *d)

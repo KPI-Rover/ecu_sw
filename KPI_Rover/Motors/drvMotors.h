@@ -5,37 +5,37 @@
 #include <stdbool.h>
 
 typedef enum {
-    PWM_SRC_TIM,
-    PWM_SRC_PCA9685
+	PWM_SRC_TIM,
+	PWM_SRC_PCA9685
 } pwm_source_t;
 
 typedef struct {
-    GPIO_TypeDef* IN1_port;
-    uint16_t IN1_pin;
+	GPIO_TypeDef* IN1_port;
+	uint16_t IN1_pin;
 
-    GPIO_TypeDef* IN2_port;
-    uint16_t IN2_pin;
+	GPIO_TypeDef* IN2_port;
+	uint16_t IN2_pin;
 
-    pwm_source_t pwm_src;
+	pwm_source_t pwm_src;
 
-    uint8_t in1_pca_channel;
-    uint8_t in2_pca_channel;
+	uint8_t in1_pca_channel;
+	uint8_t in2_pca_channel;
 
-    bool          last_forward;
+	bool last_forward;
 
 
-    union {
-        struct {
-            TIM_HandleTypeDef* htim;
-            uint32_t channel;
-        } tim;
+	union {
+		struct {
+			TIM_HandleTypeDef* htim;
+			uint32_t channel;
+		} tim;
 
-        struct {
-            uint8_t channel;
-        } pca;
-    } pwm;
+		struct {
+			uint8_t channel;
+		} pca;
+	} pwm;
 
-    bool enabled;
+	bool enabled;
 } drvMotor_t;
 
 void DriverMotor_Init(drvMotor_t* motor);

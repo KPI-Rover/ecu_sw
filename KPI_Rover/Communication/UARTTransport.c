@@ -61,8 +61,11 @@ bool UARTTransport_receive(uint8_t * const buf, uint8_t * const size)
 {
 	static uint8_t recvBuffer[UART_TRANSPORT_RECV_BUFFER_SIZE];
 
+	//for ( ; osMessageQueueGet(recvQ, recvBuffer, NULL, 50) != osOK; drvUart_restart_receiver());
+
 	if (osMessageQueueGet(recvQ, recvBuffer, NULL, 50) != osOK)
 	{
+		drvUart_restart_receiver();
 		return false;
 	}
 	else
@@ -73,6 +76,30 @@ bool UARTTransport_receive(uint8_t * const buf, uint8_t * const size)
 		return true;
 	}
 
+	/*
+	static osStatus_t r;
+
+	for ( ; ; )
+	{
+		r = osMessageQueueGet(recvQ, recvBuffer, NULL, 100);
+
+		if (r == osOK)
+		{
+			break;
+		}
+		else
+		{
+			drvUart_restart_receiver();
+		}
+	}
+	*/
+
+	/*
+	*size = recvBuffer[0] - 1;
+	memcpy(buf, recvBuffer + 1, *size);
+
+	return true;
+	*/
 }
 
 void UARTTransport_send(const uint8_t * const buf, const uint8_t size)
