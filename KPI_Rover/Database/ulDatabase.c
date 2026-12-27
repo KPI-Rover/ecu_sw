@@ -2,12 +2,13 @@
 
 #include "ulDatabase.h"
 
-#include "FreeRTOS.h"
+//#include "FreeRTOS.h"
+//#include "cmsis_os2.h"
 
 #include "ulog.h"
 
-#define DB_LOCK() osMutexAcquire(ulDatabase_mutex, osWaitForever)
-#define DB_FREE() osMutexRelease(ulDatabase_mutex)
+#define DB_LOCK() // osMutexAcquire(ulDatabase_mutex, osWaitForever)
+#define DB_FREE() // osMutexRelease(ulDatabase_mutex)
 
 union TypeHolder {
 	uint8_t  u8;
@@ -19,12 +20,12 @@ union TypeHolder {
 	float    f;
 };
 
-static osMutexId_t ulDatabase_mutex;
-StaticSemaphore_t *ulDatabase_mutex_cb;
+//static osMutexId_t ulDatabase_mutex;
+//StaticSemaphore_t *ulDatabase_mutex_cb;
 
 static struct ulDatabase db;
 
-bool ulDatabase_init(struct ulDatabase_ParamMetadata * metadataTable, uint16_t metadataCount)
+bool ulDatabase_init(struct ulDatabase_ParamMetadata * const metadataTable, const uint16_t metadataCount)
 {
 	ULOG_DEBUG("Database init start");
 
@@ -69,6 +70,7 @@ bool ulDatabase_init(struct ulDatabase_ParamMetadata * metadataTable, uint16_t m
 	}
 
 	// create global database lock (mutex) for the entire database
+#if 0
 	{
 		ulDatabase_mutex_cb = malloc(sizeof(StaticSemaphore_t));
 
@@ -84,6 +86,7 @@ bool ulDatabase_init(struct ulDatabase_ParamMetadata * metadataTable, uint16_t m
 			return false;
 		}
 	}
+#endif
 
 	// save metadata for allocated db + metadata size
 	db.dataArraySize = db_size;

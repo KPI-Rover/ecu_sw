@@ -2,11 +2,10 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "hwUSART3.h"
 #include "drvUart.h"
 
 #include "crc16.h"
-
-#include "cmsis_os2.h"
 
 extern UART_HandleTypeDef huart3;
 
@@ -20,9 +19,9 @@ static uint8_t transmitBuffer[DRV_UART_TRANSMIT_BUFFER_SIZE];
 static void (*on_rx_cplt)(const uint8_t * const buffer);
 static void (*on_tx_cplt)(void);
 
-DMA_HandleTypeDef hdma_usart3_rx;
-DMA_HandleTypeDef hdma_usart3_tx;
-
+#if 0
+extern DMA_HandleTypeDef hdma_usart3_rx;
+extern DMA_HandleTypeDef hdma_usart3_tx;
 
 static void drvUart_configureDMA(void)
 {
@@ -84,6 +83,7 @@ static void drvUart_configureDMA(void)
 	HAL_NVIC_SetPriority(USART3_IRQn, 10, 0);
 	HAL_NVIC_EnableIRQ(USART3_IRQn);
 }
+#endif
 
 bool drvUart_start(void)
 {
@@ -92,7 +92,8 @@ bool drvUart_start(void)
 
 	transmitBuffer[0] = 0xAA;
 
-	drvUart_configureDMA();
+	//drvUart_configureDMA();
+	HW_USART3_Init();
 
 	HAL_UARTEx_ReceiveToIdle_DMA(&huart3, activeReceiveBuffer, DRV_UART_RECEIVE_BUFFER_SIZE);
 

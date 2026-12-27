@@ -4,7 +4,7 @@
 
 #include <stdlib.h>
 
-#include "cmsis_os2.h"
+//#include "cmsis_os2.h"
 
 enum ulDatabase_ParamType {
 	UINT8,
@@ -65,6 +65,7 @@ enum ulDatabase_ParamId {
 	ADC_CALIBRATION_CHANNEL_ID,
 	PARAM_BATTERY_VOLTAGE,
 	PARAM_MCU_TEMPERATURE,
+	UART_LINE_ERROR_COUNT,
 	PARAM_COUNT
 };
 
@@ -82,7 +83,7 @@ struct ulDatabase {
 	uint16_t dataArraySize;
 };
 
-bool ulDatabase_init(struct ulDatabase_ParamMetadata * metadataTable, uint16_t metadataCount);
+bool ulDatabase_init(struct ulDatabase_ParamMetadata * const metadataTable, const uint16_t metadataCount);
 bool ulDatabase_setUint8(uint16_t id, uint8_t value);
 bool ulDatabase_getUint8(uint16_t id, uint8_t *value);
 bool ulDatabase_setInt8(uint16_t id, int8_t value);

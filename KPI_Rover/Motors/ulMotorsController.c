@@ -1,17 +1,50 @@
-#include "ulog.h"
+#include "PCA9685.h"
 #include "cmsis_os.h"
+#include "drvMotors.h"
+#include "ulDatabase.h"
+#include "ulGD.h"
+#include "ulMotorsController.h"
+#include "ulPID.h"
+#include "ulog.h"
 #include <math.h>
-#include <Motors/ulMotorsController.h>
-#include "Motors/PCA9685.h"
-#include <Database/ulDatabase.h>
-#include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
-#include "usbd_cdc_if.h"
+
+#define MOTORS_CONTROL_PERIOD_MS 5
+#define ULMOTORS_NUM_MOTORS 4
+
+typedef struct {
+	drvMotor_t motors[ULMOTORS_NUM_MOTORS];
+	ulPID_t pids[ULMOTORS_NUM_MOTORS];
+	ulGD_t gd[ULMOTORS_NUM_MOTORS];
+
+	float last_pwm[ULMOTORS_NUM_MOTORS];
+	uint16_t adapt_counter[ULMOTORS_NUM_MOTORS];
+
+	float pwm_max[ULMOTORS_NUM_MOTORS];
+
+	uint16_t period_ms;
+
+	float measured_rpm[ULMOTORS_NUM_MOTORS];
+	float setpoint_rpm[ULMOTORS_NUM_MOTORS];
+	float scale_filtered[ULMOTORS_NUM_MOTORS];
+} ulMotorsController_t;
+
+typedef enum
+{
+	MOTORS_STATE_INIT = 0,
+	MOTORS_STATE_IDLE,
+	MOTORS_STATE_RUN,
+	MOTORS_STATE_TEST, // TEST
+	MOTORS_STATE_ERROR
+} MotorsCtrlState_t;
+
+extern ulMotorsController_t g_motors_ctrl;
+
+extern MotorsCtrlState_t g_motors_state;
 
 static osTimerId_t motors_timer_handle;
 
-#define MOTORS_CONTROL_PERIOD_MS 5
 
 const float dt_sec = MOTORS_CONTROL_PERIOD_MS / 1000.0f;
 
@@ -300,7 +333,7 @@ void ulMotorsController_Task(void* argument)
 
     ulMotorsController_Init(&g_motors_ctrl);
 
-    if (!PCA9685_Init()) {
+    if (!PCA9685_Init(PCA9685_ADDR_1)) {
        ULOG_ERROR("Failed to initialize PCA9685");
        osThreadExit();
     }
@@ -327,4 +360,14 @@ void ulMotorsController_Task(void* argument)
 
    	    osDelay(5);
    	}
+}
+
+void ulMotorsController_init(void)
+{
+	static const osThreadAttr_t MotorsCtrlTask_attributes = {
+		.name = "MotorsCtrlTask",
+		.priority = (osPriority_t) osPriorityNormal,
+		.stack_size = 1024 * 4
+	};
+	(void) osThreadNew(ulMotorsController_Task, NULL, &MotorsCtrlTask_attributes);
 }

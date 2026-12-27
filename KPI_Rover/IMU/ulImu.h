@@ -1,8 +1,7 @@
 #ifndef IMU_ULIMU_H_
 #define IMU_ULIMU_H_
 
-#include "drvImu.h"
-
+#include <stdbool.h>
 
 #define GRAVITY_MS2		9.81f
 
@@ -27,6 +26,6 @@ typedef enum {
 } ImuCalibStatus_t;
 
 
-HAL_StatusTypeDef ulImu_Init(I2C_HandleTypeDef *hi2c);
+bool ulImu_Init(void);
 
 #endif /* IMU_ULIMU_H_ */
