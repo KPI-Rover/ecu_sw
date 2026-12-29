@@ -7,6 +7,7 @@
 #define MODE1		0x00
 #define PRESCALE	0xFE
 #define LED0_ON_L	0x06
+#define ALL_LED_OFF_H	0xFD
 
 /**
  * Helper: Write a single byte to a register.
@@ -86,6 +87,14 @@ bool PCA9685_Init(uint8_t dev_addr)
 	pca9685_write(dev_addr, MODE1, 0xA1);
 	//HAL_Delay(5);
 	bdelay(5);
+
+	/* 4. Set all channels values to zero, to reset
+	 *    any previous power output
+	 * 0xFD - ALL_LED_OFF_H:
+	 * Bit 4 (0x10): ALL_LED full OFF
+	 */
+	pca9685_write(dev_addr, ALL_LED_OFF_H, 0x10);
+	bdelay(10);
 
 	pca_initialized[(dev_addr - PCA9685_ADDR_1) >> 1] = true;
 
