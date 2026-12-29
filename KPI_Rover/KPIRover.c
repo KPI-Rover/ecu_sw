@@ -13,6 +13,7 @@
 #include "ulImu.h"
 #include "ulLEDMode.h"
 #include "ulMotorsController.h"
+#include "ulServos.h"
 //#include "Storage/ulStorage.h"
 //#include "ulAdc.h"
 
@@ -113,6 +114,7 @@ void KPIRover_Init(void) {
 	ulMotorsController_init();
 	ulEncoder_Init();
 	ulImu_Init();
+	ulServos_Init();
 #if 0
 	ulStorage_init();
 	ulEncoder_Init();
