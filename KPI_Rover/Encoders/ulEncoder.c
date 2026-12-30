@@ -1,10 +1,8 @@
-#include "ulEncoder.h"
-#include "drvEncoder.h"
-#include "Database/ulDatabase.h"
-#include "ulog.h"
-
-#include "FreeRTOS.h"
 #include "cmsis_os2.h"
+#include "drvEncoder.h"
+#include "ulDatabase.h"
+#include "ulEncoder.h"
+#include "ulog.h"
 
 
 #define MOTORS_COUNT 4

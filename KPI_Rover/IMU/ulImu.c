@@ -1,13 +1,16 @@
+#include "cmsis_os2.h"
+#include "ulDatabase.h"
 #include "ulImu.h"
-#include "cmsis_os.h"
 #include "ulog.h"
-#include "Database/ulDatabase.h"
 #include <float.h>
-
+#include "drvImu.h"
+#include "hwI2C.h"
 
 #define IMU_POLL_PERIOD_MS 20
 
 #define CALIB_SAMPLES 100
+
+extern I2C_HandleTypeDef hi2c1;
 
 
 static osTimerId_t imuTimerHandle;
@@ -143,29 +146,32 @@ void ulImu_TimerCallback(void *argument) {
 	ulImu_Update(hi2c);
 }
 
-HAL_StatusTypeDef ulImu_Init(I2C_HandleTypeDef *hi2c) {
+bool ulImu_Init(void) {
+    HW_I2C1_Init();
+    I2C_HandleTypeDef *hi2c = &hi2c1;
+
     HAL_StatusTypeDef status;
 
     status = drvImu_Init(hi2c, &imuCfg);
     if (status != HAL_OK) {
-    	return status;
+    	return false;
     }
 
-    const osTimerAttr_t imuTimer_attributes = {
+    static const osTimerAttr_t imuTimer_attributes = {
     	.name = "IMUTimer"
     };
 
     imuTimerHandle = osTimerNew(ulImu_TimerCallback, osTimerPeriodic, (void*)hi2c, &imuTimer_attributes);
     if (imuTimerHandle == NULL) {
         ULOG_ERROR("Failed to create IMU timer");
-        return HAL_ERROR;
+        return false;
     }
     if (osTimerStart(imuTimerHandle, IMU_POLL_PERIOD_MS) != osOK) {
         ULOG_ERROR("Failed to start IMU timer");
-        return HAL_ERROR;
+        return false;
     }
 
-    return HAL_OK;
+    return true;
 }
 
 static void ulImu_Update(I2C_HandleTypeDef *hi2c) {

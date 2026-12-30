@@ -1,16 +1,26 @@
-#include <Motors/ulMotorsController.h>
-#include <Encoders/ulEncoder.h>
 #include "KPIRover.h"
-#include "cmsis_os.h"
-#include "Database/ulDatabase.h"
-#include "Database/ulStorage.h"
-#include "Encoders/ulEncoder.h"
-#include "Communication/ProtocolHandler.h"
-#include "IMU/ulImu.h"
-#include "ADC/ulAdc.h"
+
+#include "CAN_Test.h"
+#include "ExternalI2C_Test.h"
+#include "PCA9685_Test.h"
+#include "ProtocolHandler.h"
+#include "Servos_Test.h"
+#include "Ultrasonic_Test.h"
+#include "arbI2C.h"
+#include "ulDatabase.h"
+#include "ulDip.h"
+#include "ulEncoder.h"
+#include "ulImu.h"
+#include "ulLEDMode.h"
+#include "ulMotorsController.h"
+#include "ulServos.h"
+//#include "Storage/ulStorage.h"
+//#include "ulAdc.h"
 
 #include "ulog.h"
-#include "ul_ulog.h"
+#include "ulUlog.h"
+
+//#include "cmsis_os.h"
 
 static struct ulDatabase_ParamMetadata ulDatabase_params[] = {
 		{0, UINT16, true, 5}, // ENCODER_CONTROL_PERIOD_MS,
@@ -61,18 +71,54 @@ static struct ulDatabase_ParamMetadata ulDatabase_params[] = {
 		{0, UINT8, false, 0}, // ADC_CALIBRATION_CHANNEL_ID
 		{0, FLOAT, false, 0}, // PARAM_BATTERY_VOLTAGE,
 		{0, FLOAT, false, 0}, // PARAM_MCU_TEMPERATURE
+		{0, UINT32, false, 0}, // UART_LINE_ERROR_COUNT
 };
 
-extern I2C_HandleTypeDef hi2c3;
-
 void KPIRover_Init(void) {
+	// boot mode check
+	ulDip_Init();
+	{
+		bool dip[4];
+
+		if (ulDip_Read(dip))
+		{
+			if (dip[0] == true)
+			{
+				arbI2C_Init();
+				(void) PCA9685_Test_Init();
+				Servos_Test_Init();
+				Ultrasonic_Test_Init();
+				ExternalI2C_Test_Init();
+				CAN_Test_Init();
+				ulLEDMode_Start();
+
+				return;
+			}
+		}
+	}
+
+	// normal boot sequence
+	// logger
 	ULOG_INIT();
 	ULOG_SUBSCRIBE(ul_ulog_send, ULOG_DEBUG_LEVEL);
+
+	// database
 	ulDatabase_init(ulDatabase_params, sizeof(ulDatabase_params) / sizeof(struct ulDatabase_ParamMetadata));
+	ProtocolHandler_init();
+
+	// arbiters
+	arbI2C_Init();
+
+	// components
+	//ulAdc_init();
+	ulMotorsController_init();
+	ulEncoder_Init();
+	ulImu_Init();
+	ulServos_Init();
+#if 0
 	ulStorage_init();
 	ulEncoder_Init();
-	ulImu_Init(&hi2c3);
-	ProtocolHandler_init();
+	//ulImu_Init(&hi2c3);
 
 	static const osThreadAttr_t MotorsCtrlTask_attributes = {
 		.name = "MotorsCtrlTask",
@@ -88,4 +134,5 @@ void KPIRover_Init(void) {
 		  .stack_size = 256 * 4
 	  };
 	(void) osThreadNew(ulAdc_task, NULL, &adcTask_attributes);
+#endif
 }
